@@ -1,0 +1,257 @@
+# Ukrainian translations for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-09 16:00+0200\n"
+"PO-Revision-Date: 2026-12-09 15:24+0200\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: uk\n"
+"Language-Team: uk <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=n % 10 == 1 && n % 100 != 11 ? 0 : n % "
+"10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : 2;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: C:/Users/root/microblog/venv/app/__Init__.py:26
+msgid "Please log in to access this page."
+msgstr "Будь ласка, увійдіть, щоб отримати доступ до цієї сторінки."
+
+#: C:/Users/root/microblog/venv/app/forms.py:30
+#: C:/Users/root/microblog/venv/app/forms.py:50
+#: C:/Users/root/microblog/venv/app/forms.py:100
+msgid "Username"
+msgstr "Ім'я користувача"
+
+#: C:/Users/root/microblog/venv/app/forms.py:35
+#: C:/Users/root/microblog/venv/app/forms.py:60
+#: C:/Users/root/microblog/venv/app/forms.py:167
+msgid "Password"
+msgstr "Пароль"
+
+#: C:/Users/root/microblog/venv/app/forms.py:40
+msgid "Remember Me"
+msgstr "Запам'ятати мене"
+
+#: C:/Users/root/microblog/venv/app/forms.py:44
+#: C:/Users/root/microblog/venv/app/templates/login.html:6
+msgid "Sign In"
+msgstr "Увійти"
+
+#: C:/Users/root/microblog/venv/app/forms.py:55
+#: C:/Users/root/microblog/venv/app/forms.py:156
+msgid "Email"
+msgstr "Електронна пошта"
+
+#: C:/Users/root/microblog/venv/app/forms.py:65
+#: C:/Users/root/microblog/venv/app/forms.py:172
+msgid "Repeat Password"
+msgstr "Повторіть пароль"
+
+#: C:/Users/root/microblog/venv/app/forms.py:70
+#: C:/Users/root/microblog/venv/app/templates/register.html:5
+msgid "Register"
+msgstr "Реєстрація"
+
+#: C:/Users/root/microblog/venv/app/forms.py:82
+#: C:/Users/root/microblog/venv/app/forms.py:130
+msgid "Please use a different username."
+msgstr "Будь ласка, використайте інше ім'я користувача."
+
+#: C:/Users/root/microblog/venv/app/forms.py:94
+msgid "Please use a different email address."
+msgstr "Будь ласка, використайте іншу електронну адресу."
+
+#: C:/Users/root/microblog/venv/app/forms.py:108
+msgid "About me"
+msgstr "Про себе"
+
+#: C:/Users/root/microblog/venv/app/forms.py:113
+msgid "Save"
+msgstr "Зберегти"
+
+#: C:/Users/root/microblog/venv/app/forms.py:136
+msgid "Say something"
+msgstr "Напишіть щось"
+
+#: C:/Users/root/microblog/venv/app/forms.py:144
+#: C:/Users/root/microblog/venv/app/forms.py:150
+msgid "Submit"
+msgstr "Надіслати"
+
+#: C:/Users/root/microblog/venv/app/forms.py:161
+#: C:/Users/root/microblog/venv/app/forms.py:177
+msgid "Request Password Reset"
+msgstr "Відновити пароль"
+
+#: C:/Users/root/microblog/venv/app/routes.py:61
+msgid "Your post is now live!"
+msgstr "Вашу публікацію успішно опубліковано!"
+
+#: C:/Users/root/microblog/venv/app/routes.py:140
+msgid "Invalid username or password"
+msgstr "Неправильне ім'я користувача або пароль"
+
+#: C:/Users/root/microblog/venv/app/routes.py:185
+msgid "Registration successful!"
+msgstr "Реєстрація пройшла успішно!"
+
+#: C:/Users/root/microblog/venv/app/routes.py:255
+msgid "Your changes have been saved."
+msgstr "Ваші зміни збережено."
+
+#: C:/Users/root/microblog/venv/app/routes.py:291
+msgid "You cannot follow yourself!"
+msgstr "Ви не можете підписатися на себе!"
+
+#: C:/Users/root/microblog/venv/app/routes.py:297
+#, python-format
+msgid "You are following %(username)s!"
+msgstr "Ви підписалися на користувача %(username)s!"
+
+#: C:/Users/root/microblog/venv/app/routes.py:320
+msgid "You cannot unfollow yourself!"
+msgstr "Ви не можете відписатися від себе!"
+
+#: C:/Users/root/microblog/venv/app/routes.py:326
+#, python-format
+msgid "You unfollowed %(username)s."
+msgstr "Ви відписалися від користувача %(username)s."
+
+#: C:/Users/root/microblog/venv/app/routes.py:348
+msgid "Check your email for the instructions to reset your password"
+msgstr ""
+"Перевірте свою електронну пошту, щоб отримати інструкції з відновлення "
+"пароля."
+
+#: C:/Users/root/microblog/venv/app/routes.py:374
+msgid "Your password has been reset."
+msgstr "Ваш пароль успішно змінено."
+
+#: C:/Users/root/microblog/venv/app/templates/404.html:4
+msgid "File Not Found"
+msgstr "Сторінку не знайдено"
+
+#: C:/Users/root/microblog/venv/app/templates/505.html:3
+msgid "An unexpected error has occurred"
+msgstr "Виникла непередбачена помилка"
+
+#: C:/Users/root/microblog/venv/app/templates/Index.html:7
+#, python-format
+msgid "Hi, %(username)s!"
+msgstr "Привіт, %(username)s!"
+
+#: C:/Users/root/microblog/venv/app/templates/Index.html:30
+msgid "Newer posts"
+msgstr "Новіші публікації"
+
+#: C:/Users/root/microblog/venv/app/templates/Index.html:37
+msgid "Older posts"
+msgstr "Старіші публікації"
+
+#: C:/Users/root/microblog/venv/app/templates/_post.html:16
+#, python-format
+msgid "said %(when)s:"
+msgstr "опублікував(-ла) %(when)s:"
+
+#: C:/Users/root/microblog/venv/app/templates/base.html:12
+msgid "Welcome to Microblog"
+msgstr "Ласкаво просимо до Microblog"
+
+#: C:/Users/root/microblog/venv/app/templates/base.html:45
+msgid "Home"
+msgstr "Головна"
+
+#: C:/Users/root/microblog/venv/app/templates/base.html:52
+msgid "Explore"
+msgstr "Стрічка"
+
+#: C:/Users/root/microblog/venv/app/templates/base.html:65
+msgid "Login"
+msgstr "Увійти"
+
+#: C:/Users/root/microblog/venv/app/templates/base.html:74
+msgid "Profile"
+msgstr "Профіль"
+
+#: C:/Users/root/microblog/venv/app/templates/base.html:81
+msgid "Logout"
+msgstr "Вийти"
+
+#: C:/Users/root/microblog/venv/app/templates/edit_profile.html:5
+msgid "Edit Profile"
+msgstr "Редагування профілю"
+
+#: C:/Users/root/microblog/venv/app/templates/login.html:17
+msgid "New User?"
+msgstr ""
+
+#: C:/Users/root/microblog/venv/app/templates/login.html:19
+#, fuzzy
+msgid "Click to Register!"
+msgstr "Реєстрація"
+
+#: C:/Users/root/microblog/venv/app/templates/login.html:24
+#, fuzzy
+msgid "Forgot Your Password?"
+msgstr "Встановлення нового пароля"
+
+#: C:/Users/root/microblog/venv/app/templates/login.html:26
+msgid "Click to Reset It"
+msgstr ""
+
+#: C:/Users/root/microblog/venv/app/templates/reset_password.html:5
+msgid "Reset Your Password"
+msgstr "Встановлення нового пароля"
+
+#: C:/Users/root/microblog/venv/app/templates/reset_password_request.html:5
+msgid "Reset Password"
+msgstr "Відновлення пароля"
+
+#: C:/Users/root/microblog/venv/app/templates/user.html:16
+#, python-format
+msgid "User: %(username)s"
+msgstr "Користувач: %(username)s"
+
+#: C:/Users/root/microblog/venv/app/templates/user.html:24
+msgid "Last seen on:"
+msgstr "Остання активність:"
+
+#: C:/Users/root/microblog/venv/app/templates/user.html:30
+#, python-format
+msgid "%(followers)d followers, %(following)d following."
+msgstr "Підписники: %(followers)d, підписки: %(following)d."
+
+#: C:/Users/root/microblog/venv/app/templates/user.html:39
+msgid "Edit your profile"
+msgstr "Редагувати профіль"
+
+#: C:/Users/root/microblog/venv/app/templates/user.html:50
+msgid "Follow"
+msgstr "Підписатися"
+
+#: C:/Users/root/microblog/venv/app/templates/user.html:64
+msgid "Unfollow"
+msgstr "Відписатися"
+
+#~ msgid "New User?"
+#~ msgstr "Новий користувач?"
+
+#~ msgid "Click to Register!"
+#~ msgstr "Зареєструватися!"
+
+#~ msgid "Forgot Your Password?"
+#~ msgstr "Забули пароль?"
+
+#~ msgid "Click to Reset It"
+#~ msgstr "Відновити пароль"
+
+#~ msgid "Back"
+#~ msgstr "Назад"
+
