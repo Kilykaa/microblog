@@ -119,5 +119,41 @@
     {{ moment.include_moment() }}
     {{ moment.locale(g.locale) }}
 
+    <script>
+        async function translatePost(
+            sourceElem, destElem, sourceLang, destLang
+        ) {
+            const source = document.getElementById(sourceElem);
+            const destination = document.getElementById(destElem);
+
+            destination.textContent = 'Translating...';
+
+            try {
+                const response = await fetch('/translate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        text: source.textContent,
+                        source_language: sourceLang,
+                        dest_language: destLang
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Translation failed');
+                }
+
+                const data = await response.json();
+
+                destination.textContent = data.text;
+
+            } catch (error) {
+                destination.textContent = 'Translation failed.';
+            }
+        }
+    </script>
+
 </body>
 </html>

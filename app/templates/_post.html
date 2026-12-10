@@ -17,7 +17,23 @@
 
             <br>
 
-            {{ post.body }}
+            <span id="post{{ post.id }}">
+    {{ post.body }}
+        <span id="post{{ post.id }}">{{ post.body }}</span>
+
+{% if post.language and post.language != g.locale %}
+    <br><br>
+    <span id="translation{{ post.id }}">
+        <a href="#" onclick="translatePost(
+            'post{{ post.id }}',
+            'translation{{ post.id }}',
+            '{{ post.language }}',
+            '{{ g.locale }}'
+        ); return false;">
+            {{ _('Translate') }}
+        </a>
+    </span>
+{% endif %}
         </td>
     </tr>
 </table>

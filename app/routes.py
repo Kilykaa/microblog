@@ -1,8 +1,14 @@
 from datetime import datetime, timezone
 
+from langdetect import detect, LangDetectException
+
 import sqlalchemy as sa
 
 from flask_babel import gettext as _
+
+from flask import jsonify
+
+from app.translate import translate
 
 from flask import (
     render_template,
@@ -50,9 +56,15 @@ def index():
     form = PostForm()
 
     if form.validate_on_submit():
+        try:
+            language = detect(form.post.data)
+        except LangDetectException:
+            language = ''
+
         post = Post(
             body=form.post.data,
-            author=current_user
+            author=current_user,
+            language=language
         )
 
         db.session.add(post)
@@ -79,13 +91,12 @@ def index():
 
     return render_template(
         'index.html',
-        title='Home',
+        title=_('Home'),
         form=form,
         posts=posts.items,
         next_url=next_url,
         prev_url=prev_url
     )
-
 
 # Загальна стрічка публікацій
 @app.route('/explore')
@@ -379,3 +390,21 @@ def reset_password(token):
         'reset_password.html',
         form=form
     )
+@app.route('/translate', methods=['POST'])
+@login_required
+def translate_text():
+    data = request.get_json(silent=True)
+
+    if not data or not all(
+        field in data for field in
+        ('text', 'source_language', 'dest_language')
+    ):
+        return jsonify({'error': 'Invalid request'}), 400
+
+    return jsonify({
+        'text': translate(
+            data['text'],
+            data['source_language'],
+            data['dest_language']
+        )
+    })
