@@ -23,7 +23,7 @@
         <div class="container">
 
             <a class="navbar-brand"
-               href="{{ url_for('index') }}">
+               href="{{ url_for('main.index') }}">
                 Microblog
             </a>
 
@@ -41,14 +41,14 @@
 
                     <li class="nav-item">
                         <a class="nav-link"
-                           href="{{ url_for('index') }}">
+                           href="{{ url_for('main.index') }}">
                             {{ _('Home') }}
                         </a>
                     </li>
 
                     <li class="nav-item">
                         <a class="nav-link"
-                           href="{{ url_for('explore') }}">
+                           href="{{ url_for('main.explore') }}">
                             {{ _('Explore') }}
                         </a>
                     </li>
@@ -61,7 +61,7 @@
 
                         <li class="nav-item">
                             <a class="nav-link"
-                               href="{{ url_for('login') }}">
+                               href="{{ url_for('auth.login') }}">
                                 {{ _('Login') }}
                             </a>
                         </li>
@@ -70,14 +70,14 @@
 
                         <li class="nav-item">
                             <a class="nav-link"
-                               href="{{ url_for('user', username=current_user.username) }}">
+                               href="{{ url_for('main.user', username=current_user.username) }}">
                                 {{ _('Profile') }}
                             </a>
                         </li>
 
                         <li class="nav-item">
                             <a class="nav-link"
-                               href="{{ url_for('logout') }}">
+                               href="{{ url_for('auth.logout') }}">
                                 {{ _('Logout') }}
                             </a>
                         </li>

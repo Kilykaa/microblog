@@ -1,15 +1,19 @@
 import subprocess
 from pathlib import Path
 
-from app import app
+import click
 
 
-BASE_DIR = Path(__file__).resolve().parent.parent.parent
+BASE_DIR = Path(__file__).resolve().parent.parent
 APP_DIR = Path(__file__).resolve().parent
 PYBABEL = BASE_DIR / 'venv' / 'Scripts' / 'pybabel.exe'
 
 
-@app.cli.group()
+def register(app):
+    app.cli.add_command(translate)
+
+
+@click.group()
 def translate():
     """Translation and localization commands."""
     pass
@@ -48,7 +52,8 @@ def compile():
 
 
 @translate.command()
-def init():
+@click.argument('lang', required=False)
+def init(lang):
     """Extract messages for new translations."""
 
     subprocess.run([
@@ -59,3 +64,12 @@ def init():
         '-o', 'messages.pot',
         str(APP_DIR)
     ], cwd=BASE_DIR, check=True)
+
+    if lang:
+        subprocess.run([
+            str(PYBABEL),
+            'init',
+            '-i', 'messages.pot',
+            '-d', str(APP_DIR / 'translations'),
+            '-l', lang
+        ], cwd=BASE_DIR, check=True)

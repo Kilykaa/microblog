@@ -9,7 +9,8 @@ from flask_login import UserMixin
 from hashlib import sha256
 from time import time
 import jwt
-from app import app 
+
+from flask import current_app
 
 from app import db, login
 
@@ -80,7 +81,7 @@ class User(UserMixin, db.Model):
 
         return jwt.encode(
             payload,
-            app.config['SECRET_KEY'],
+            current_app.config['SECRET_KEY'],
             algorithm='HS256'
         )
 
@@ -89,7 +90,7 @@ class User(UserMixin, db.Model):
         try:
             data = jwt.decode(
                 token,
-                app.config['SECRET_KEY'],
+                current_app.config['SECRET_KEY'],
                 algorithms=['HS256'],
                 options={'require': ['exp', 'reset_password']}
             )
