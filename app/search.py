@@ -11,7 +11,7 @@ def add_to_index(index, model):
         payload[field] = getattr(model, field)
 
     current_app.elasticsearch.index(
-        index=index,
+        index=get_index_name(index),
         id=model.id,
         document=payload
     )
@@ -21,15 +21,20 @@ def remove_from_index(index, model):
     current_app.elasticsearch.options(
         ignore_status=404
     ).delete(
-        index=index,
+        index=get_index_name(index),
         id=model.id
     )
 
     current_app.elasticsearch.delete(
-        index=index,
+        index=get_index_name(index),
         id=model.id,
         ignore_status=404
     )
+
+def get_index_name(index):
+    return current_app.config.get(
+        'ELASTICSEARCH_INDEX_PREFIX', ''
+    ) + index
 
 
 def query_index(index, query, page, per_page):
@@ -37,7 +42,7 @@ def query_index(index, query, page, per_page):
         return [], 0
 
     search = current_app.elasticsearch.search(
-        index=index,
+        index=get_index_name(index),
         query={
             'multi_match': {
                 'query': query,

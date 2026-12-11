@@ -3,10 +3,15 @@ from pathlib import Path
 
 import click
 
+import sys
+from pathlib import Path
+
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 APP_DIR = Path(__file__).resolve().parent
-PYBABEL = BASE_DIR / 'venv' / 'Scripts' / 'pybabel.exe'
+PYBABEL = Path(sys.executable).with_name(
+    'pybabel.exe' if sys.platform == 'win32' else 'pybabel'
+)
 
 
 def register(app):
