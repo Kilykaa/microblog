@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+    <h1>{{ _('Search Results') }}</h1>
+
+    <p>{{ _('Results found') }}: {{ total }}</p>
+
+    {% for post in posts %}
+        {% include '_post.html' %}
+    {% else %}
+        <p>{{ _('No posts found.') }}</p>
+    {% endfor %}
+
+    <nav>
+        <ul class="pagination">
+
+            <li class="page-item{% if not prev_url %} disabled{% endif %}">
+                <a class="page-link" href="{{ prev_url or '#' }}">
+                    {{ _('Previous') }}
+                </a>
+            </li>
+
+            <li class="page-item{% if not next_url %} disabled{% endif %}">
+                <a class="page-link" href="{{ next_url or '#' }}">
+                    {{ _('Next') }}
+                </a>
+            </li>
+
+        </ul>
+    </nav>
+
+{% endblock %}

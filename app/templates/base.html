@@ -23,7 +23,7 @@
         <div class="container">
 
             <a class="navbar-brand"
-               href="{{ url_for('index') }}">
+               href="{{ url_for('main.index') }}">
                 Microblog
             </a>
 
@@ -41,17 +41,35 @@
 
                     <li class="nav-item">
                         <a class="nav-link"
-                           href="{{ url_for('index') }}">
+                           href="{{ url_for('main.index') }}">
                             {{ _('Home') }}
                         </a>
                     </li>
 
                     <li class="nav-item">
                         <a class="nav-link"
-                           href="{{ url_for('explore') }}">
+                           href="{{ url_for('main.explore') }}">
                             {{ _('Explore') }}
                         </a>
                     </li>
+
+                    {% if g.search_form %}
+                <form class="d-flex ms-2"
+                    method="get"
+                    action="{{ url_for('main.search') }}">
+
+                    {{ g.search_form.q(
+                        size=20,
+                        class='form-control me-2',
+                        placeholder=_('Search')
+                    ) }}
+
+                    <button class="btn btn-outline-success" type="submit">
+                        {{ _('Search') }}
+                    </button>
+
+                </form>
+                {% endif %}
 
                 </ul>
 
@@ -61,7 +79,7 @@
 
                         <li class="nav-item">
                             <a class="nav-link"
-                               href="{{ url_for('login') }}">
+                               href="{{ url_for('auth.login') }}">
                                 {{ _('Login') }}
                             </a>
                         </li>
@@ -70,14 +88,14 @@
 
                         <li class="nav-item">
                             <a class="nav-link"
-                               href="{{ url_for('user', username=current_user.username) }}">
+                               href="{{ url_for('main.user', username=current_user.username) }}">
                                 {{ _('Profile') }}
                             </a>
                         </li>
 
                         <li class="nav-item">
                             <a class="nav-link"
-                               href="{{ url_for('logout') }}">
+                               href="{{ url_for('auth.logout') }}">
                                 {{ _('Logout') }}
                             </a>
                         </li>
@@ -118,6 +136,42 @@
 
     {{ moment.include_moment() }}
     {{ moment.locale(g.locale) }}
+
+    <script>
+        async function translatePost(
+            sourceElem, destElem, sourceLang, destLang
+        ) {
+            const source = document.getElementById(sourceElem);
+            const destination = document.getElementById(destElem);
+
+            destination.textContent = 'Translating...';
+
+            try {
+                const response = await fetch('/translate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        text: source.textContent,
+                        source_language: sourceLang,
+                        dest_language: destLang
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Translation failed');
+                }
+
+                const data = await response.json();
+
+                destination.textContent = data.text;
+
+            } catch (error) {
+                destination.textContent = 'Translation failed.';
+            }
+        }
+    </script>
 
 </body>
 </html>

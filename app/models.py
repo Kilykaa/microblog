@@ -1,3 +1,4 @@
+from app.search import add_to_index, remove_from_index, query_index
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -9,7 +10,8 @@ from flask_login import UserMixin
 from hashlib import sha256
 from time import time
 import jwt
-from app import app 
+
+from flask import current_app
 
 from app import db, login
 
@@ -29,6 +31,57 @@ followers = sa.Table(
         primary_key=True
     )
 )
+
+class SearchableMixin:
+    @classmethod
+    def search(cls, expression, page, per_page):
+        ids, total = query_index(
+            cls.__tablename__, expression, page, per_page
+        )
+
+        if not ids:
+            return [], total
+
+        order = {id_: position for position, id_ in enumerate(ids)}
+
+        query = (
+            sa.select(cls)
+            .where(cls.id.in_(ids))
+            .order_by(sa.case(order, value=cls.id))
+        )
+
+        return db.session.scalars(query), total
+
+    @classmethod
+    def before_commit(cls, session):
+        session._search_changes = {
+            'add': list(session.new),
+            'update': list(session.dirty),
+            'delete': list(session.deleted)
+        }
+
+    @classmethod
+    def after_commit(cls, session):
+        changes = getattr(session, '_search_changes', {})
+
+        for obj in changes.get('add', []):
+            if isinstance(obj, SearchableMixin):
+                add_to_index(obj.__tablename__, obj)
+
+        for obj in changes.get('update', []):
+            if isinstance(obj, SearchableMixin):
+                add_to_index(obj.__tablename__, obj)
+
+        for obj in changes.get('delete', []):
+            if isinstance(obj, SearchableMixin):
+                remove_from_index(obj.__tablename__, obj)
+
+        session._search_changes = {}
+
+    @classmethod
+    def reindex(cls):
+        for obj in db.session.scalars(sa.select(cls)):
+            add_to_index(cls.__tablename__, obj)
 
 class User(UserMixin, db.Model):
 
@@ -80,7 +133,7 @@ class User(UserMixin, db.Model):
 
         return jwt.encode(
             payload,
-            app.config['SECRET_KEY'],
+            current_app.config['SECRET_KEY'],
             algorithm='HS256'
         )
 
@@ -89,7 +142,7 @@ class User(UserMixin, db.Model):
         try:
             data = jwt.decode(
                 token,
-                app.config['SECRET_KEY'],
+                current_app.config['SECRET_KEY'],
                 algorithms=['HS256'],
                 options={'require': ['exp', 'reset_password']}
             )
@@ -169,7 +222,10 @@ class User(UserMixin, db.Model):
         return f'<User {self.username}>'
 
 
-class Post(db.Model):
+class Post(SearchableMixin, db.Model):
+    __searchable__ = ['body']
+
+    language: so.Mapped[Optional[str]] = so.mapped_column(sa.String(5))
 
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
 
@@ -198,3 +254,15 @@ class Post(db.Model):
 @login.user_loader
 def load_user(id):
     return db.session.get(User, int(id))
+
+sa.event.listen(
+    db.session,
+    'before_commit',
+    SearchableMixin.before_commit
+)
+
+sa.event.listen(
+    db.session,
+    'after_commit',
+    SearchableMixin.after_commit
+)
