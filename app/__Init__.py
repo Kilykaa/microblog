@@ -1,6 +1,7 @@
 import os
 import logging
 from logging.handlers import RotatingFileHandler
+from elasticsearch import Elasticsearch
 
 from flask import Flask, g
 from flask_migrate import Migrate
@@ -33,6 +34,10 @@ def get_locale():
 def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
+
+    app.elasticsearch = Elasticsearch(
+    [app.config['ELASTICSEARCH_URL']]
+) if app.config['ELASTICSEARCH_URL'] else None
 
     # Ініціалізація розширень
     db.init_app(app)

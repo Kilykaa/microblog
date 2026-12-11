@@ -17,6 +17,7 @@ class Config:
     MAIL_USE_TLS = os.environ.get('MAIL_USE_TLS') == '1'
     MAIL_USERNAME = os.environ.get('MAIL_USERNAME')
     MAIL_PASSWORD = os.environ.get('MAIL_PASSWORD')
+    ELASTICSEARCH_URL = os.environ.get('ELASTICSEARCH_URL')
 
     LANGUAGES = ['en', 'uk']
     ADMINS = ['admin@microblog.local']

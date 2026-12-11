@@ -53,6 +53,24 @@
                         </a>
                     </li>
 
+                    {% if g.search_form %}
+                <form class="d-flex ms-2"
+                    method="get"
+                    action="{{ url_for('main.search') }}">
+
+                    {{ g.search_form.q(
+                        size=20,
+                        class='form-control me-2',
+                        placeholder=_('Search')
+                    ) }}
+
+                    <button class="btn btn-outline-success" type="submit">
+                        {{ _('Search') }}
+                    </button>
+
+                </form>
+                {% endif %}
+
                 </ul>
 
                 <ul class="navbar-nav">
