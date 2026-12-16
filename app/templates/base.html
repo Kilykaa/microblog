@@ -173,5 +173,101 @@
         }
     </script>
 
+<script>
+    document.querySelectorAll('.user_popup').forEach(link => {
+        let popover = null;
+        let showTimer = null;
+        let hideTimer = null;
+
+        function hidePopup() {
+            if (popover) {
+                popover.dispose();
+                popover = null;
+            }
+        }
+
+        function scheduleHide() {
+            clearTimeout(hideTimer);
+            hideTimer = setTimeout(hidePopup, 300);
+        }
+
+        link.addEventListener('mouseenter', () => {
+            clearTimeout(hideTimer);
+            clearTimeout(showTimer);
+
+            if (popover) {
+                return;
+            }
+
+            showTimer = setTimeout(async () => {
+                try {
+                    const response = await fetch(
+                        link.dataset.popupUrl
+                    );
+
+                    if (!response.ok) {
+                        throw new Error('Popup loading failed');
+                    }
+
+                    const html = await response.text();
+
+                    if (!link.matches(':hover') || popover) {
+                        return;
+                    }
+
+                    const doc = new DOMParser().parseFromString(
+                        html, 'text/html'
+                    );
+
+                    const content = doc.querySelector(
+                        '.user-popup-content'
+                    );
+
+                    if (!content) {
+                        return;
+                    }
+
+                    popover = new bootstrap.Popover(link, {
+                        trigger: 'manual',
+                        html: true,
+                        animation: false,
+                        placement: 'auto',
+                        container: 'body',
+                        content: content
+                    });
+
+                    popover.show();
+
+                    const popup = document.getElementById(
+                        link.getAttribute('aria-describedby')
+                    );
+
+                    if (popup) {
+                        popup.addEventListener('mouseenter', () => {
+                            clearTimeout(hideTimer);
+                        });
+
+                        popup.addEventListener(
+                            'mouseleave', scheduleHide
+                        );
+                    }
+
+                    if (typeof flask_moment_render_all === 'function') {
+                        flask_moment_render_all();
+                    }
+
+                } catch (error) {
+                    console.error(error);
+                }
+            }, 350);
+        });
+
+        link.addEventListener('mouseleave', () => {
+            clearTimeout(showTimer);
+            scheduleHide();
+        });
+    });
+</script>
+
 </body>
 </html>

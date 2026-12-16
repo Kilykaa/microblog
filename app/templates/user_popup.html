@@ -1,0 +1,45 @@
+<div class="user-popup-content">
+    <img src="{{ user.avatar(64) }}"
+         class="rounded float-start me-2 mb-2"
+         alt="Avatar">
+
+    <strong>
+        <a href="{{ url_for('main.user', username=user.username) }}">
+            {{ user.username }}
+        </a>
+    </strong>
+
+    {% if user.about_me %}
+        <p>{{ user.about_me }}</p>
+    {% endif %}
+
+    <div class="clearfix"></div>
+
+    {% if user.last_seen %}
+        <p>
+            {{ _('Last seen on') }}:
+            {{ moment(user.last_seen).format('lll') }}
+        </p>
+    {% endif %}
+
+    <p>
+        {{ _('%(count)d followers', count=user.followers_count()) }},
+        {{ _('%(count)d following', count=user.following_count()) }}
+    </p>
+
+    {% if user != current_user %}
+        {% set following = current_user.is_following(user) %}
+
+        <form action="{{ url_for('main.unfollow' if following else 'main.follow', username=user.username) }}"
+              method="post">
+
+            {{ form.hidden_tag() }}
+
+            {{ form.submit(
+                value=_('Unfollow') if following else _('Follow'),
+                class_='btn btn-outline-primary btn-sm'
+            ) }}
+
+        </form>
+    {% endif %}
+</div>

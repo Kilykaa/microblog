@@ -1,6 +1,10 @@
 from datetime import datetime, timezone
 
 import sqlalchemy as sa
+from app import db
+from app.models import User
+from flask import render_template
+from flask_login import login_required
 
 from flask_babel import _, get_locale
 
@@ -326,4 +330,17 @@ def search():
         total=total,
         next_url=next_url,
         prev_url=prev_url
+    )
+@bp.route('/user/<username>/popup')
+@login_required
+def user_popup(username):
+    user = db.first_or_404(
+        sa.select(User).where(User.username == username)
+    )
+    form = EmptyForm()
+
+    return render_template(
+        'user_popup.html',
+        user=user,
+        form=form
     )

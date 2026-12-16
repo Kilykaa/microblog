@@ -135,5 +135,44 @@ class UserModelCase(unittest.TestCase):
 
         self.assertEqual(posts, [p2, p1])
 
+
+    def test_user_popup(self):
+        from flask import current_app
+        from unittest.mock import patch
+
+        app = current_app._get_current_object()
+
+        user = User(
+            username='popup_user',
+            email='popup@example.com'
+        )
+        user.set_password('test_password')
+        db.session.add(user)
+        db.session.commit()
+
+        client = app.test_client()
+
+        with patch.dict(app.config, {'WTF_CSRF_ENABLED': False}):
+            with app.app_context():
+                response = client.get('/user/popup_user/popup')
+                self.assertEqual(response.status_code, 302)
+
+            with app.app_context():
+                response = client.post('/auth/login', data={
+                    'username': 'popup_user',
+                    'password': 'test_password'
+                })
+                self.assertEqual(response.status_code, 302)
+
+            with app.app_context():
+                response = client.get('/user/popup_user/popup')
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(b'popup_user', response.data)
+
+            with app.app_context():
+                response = client.get('/user/nonexistent/popup')
+                self.assertEqual(response.status_code, 404)
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)
