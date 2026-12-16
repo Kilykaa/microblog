@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h1>{{ _('Messages') }}</h1>
+
+    {% for message in messages %}
+        <div class="card mb-3">
+            <div class="card-body">
+
+                <img src="{{ message.author.avatar(50) }}"
+                     class="rounded me-2"
+                     alt="Avatar">
+
+                <a href="{{ url_for('main.user', username=message.author.username) }}">
+                    {{ message.author.username }}
+                </a>
+
+                <small class="text-muted">
+                    {{ moment(message.timestamp).fromNow() }}
+                </small>
+
+                <p class="mt-3 mb-0">
+                    {{ message.body }}
+                </p>
+
+            </div>
+        </div>
+    {% else %}
+        <p>{{ _('No messages yet.') }}</p>
+    {% endfor %}
+
+    <div class="d-flex justify-content-between">
+        {% if prev_url %}
+            <a class="btn btn-outline-primary"
+               href="{{ prev_url }}">
+                {{ _('Newer messages') }}
+            </a>
+        {% endif %}
+
+        {% if next_url %}
+            <a class="btn btn-outline-primary"
+               href="{{ next_url }}">
+                {{ _('Older messages') }}
+            </a>
+        {% endif %}
+    </div>
+{% endblock %}

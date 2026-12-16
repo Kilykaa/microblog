@@ -102,6 +102,22 @@
 
                     {% endif %}
 
+                    {% if current_user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('main.messages') }}">
+                            {{ _('Messages') }}
+
+                            {% set new_messages = current_user.unread_message_count() %}
+
+                            <span id="message_count"
+                                class="badge bg-danger"
+                                style="visibility: {% if new_messages %}visible{% else %}hidden{% endif %};">
+                                {{ new_messages }}
+                            </span>
+                        </a>
+                    </li>
+                    {% endif %}
+
                 </ul>
 
             </div>
@@ -268,6 +284,62 @@
         });
     });
 </script>
+
+<script>
+    function setMessageCount(n) {
+        const badge = document.getElementById('message_count');
+
+        if (!badge) {
+            return;
+        }
+
+        badge.textContent = n;
+        badge.style.visibility = n ? 'visible' : 'hidden';
+    }
+</script>
+
+{% if current_user.is_authenticated %}
+<script>
+    let notificationSince = 0;
+
+    async function checkNotifications() {
+        try {
+            const response = await fetch(
+                "{{ url_for('main.notifications') }}?since=" +
+                notificationSince,
+                {cache: 'no-store'}
+            );
+
+            if (response.redirected) {
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error('Failed to load notifications');
+            }
+
+            const notifications = await response.json();
+
+            for (const notification of notifications) {
+                if (notification.name === 'unread_message_count') {
+                    setMessageCount(notification.data);
+                }
+
+                notificationSince = Math.max(
+                    notificationSince,
+                    notification.timestamp
+                );
+            }
+        } catch (error) {
+            console.error('Notification error:', error);
+        }
+
+        setTimeout(checkNotifications, 10000);
+    }
+
+    checkNotifications();
+</script>
+{% endif %}
 
 </body>
 </html>

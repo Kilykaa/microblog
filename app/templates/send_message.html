@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h1>
+        {{ _('Send Message to %(recipient)s',
+             recipient=recipient) }}
+    </h1>
+
+    <form method="post">
+        {{ form.hidden_tag() }}
+
+        <div class="mb-3">
+            {{ form.message.label(class_="form-label") }}
+
+            {{ form.message(
+                class_="form-control",
+                rows=4,
+                maxlength=140
+            ) }}
+
+            {% for error in form.message.errors %}
+                <div class="text-danger">
+                    {{ error }}
+                </div>
+            {% endfor %}
+        </div>
+
+        {{ form.submit(class_="btn btn-primary") }}
+    </form>
+{% endblock %}

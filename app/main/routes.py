@@ -1,16 +1,7 @@
+
 from datetime import datetime, timezone
 
 import sqlalchemy as sa
-from app import db
-from app.models import User
-from flask import render_template
-from flask_login import login_required
-
-from flask_babel import _, get_locale
-
-from app.main.forms import EditProfileForm, EmptyForm, PostForm, SearchForm
-
-from langdetect import detect, LangDetectException
 
 from flask import (
     render_template,
@@ -19,20 +10,26 @@ from flask import (
     url_for,
     request,
     g,
-    current_app
+    current_app,
+    jsonify
 )
 
-from flask_login import (
-    current_user,
-    login_required
-)
-
-from flask_babel import gettext as _
+from flask_login import current_user, login_required
+from flask_babel import _, get_locale
+from langdetect import detect, LangDetectException
 
 from app import db
 from app.main import bp
-from app.main.forms import EditProfileForm, PostForm, EmptyForm
-from app.models import User, Post
+
+from app.main.forms import (
+    EditProfileForm,
+    EmptyForm,
+    PostForm,
+    SearchForm,
+    MessageForm
+)
+
+from app.models import User, Post, Message, Notification
 from app.translate import translate
 
 
@@ -82,11 +79,13 @@ def index():
         error_out=False
     )
 
-    next_url = url_for('main.index', page=posts.next_num) \
-        if posts.has_next else None
+    next_url = url_for(
+        'main.index', page=posts.next_num
+    ) if posts.has_next else None
 
-    prev_url = url_for('main.index', page=posts.prev_num) \
-        if posts.has_prev else None
+    prev_url = url_for(
+        'main.index', page=posts.prev_num
+    ) if posts.has_prev else None
 
     return render_template(
         'index.html',
@@ -115,11 +114,13 @@ def explore():
         error_out=False
     )
 
-    next_url = url_for('main.explore', page=posts.next_num) \
-        if posts.has_next else None
+    next_url = url_for(
+        'main.explore', page=posts.next_num
+    ) if posts.has_next else None
 
-    prev_url = url_for('main.explore', page=posts.prev_num) \
-        if posts.has_prev else None
+    prev_url = url_for(
+        'main.explore', page=posts.prev_num
+    ) if posts.has_prev else None
 
     return render_template(
         'index.html',
@@ -296,13 +297,19 @@ def translate_text():
             data['dest_language']
         )
     })
+
+
+# Пошук публікацій
 @bp.route('/search')
 @login_required
 def search():
     if not g.search_form.validate():
         return redirect(url_for('main.explore'))
 
-    page = max(1, request.args.get('page', 1, type=int))
+    page = max(
+        1, request.args.get('page', 1, type=int)
+    )
+
     per_page = current_app.config['POSTS_PER_PAGE']
 
     posts, total = Post.search(
@@ -331,12 +338,18 @@ def search():
         next_url=next_url,
         prev_url=prev_url
     )
+
+
+# Спливаючий профіль користувача
 @bp.route('/user/<username>/popup')
 @login_required
 def user_popup(username):
     user = db.first_or_404(
-        sa.select(User).where(User.username == username)
+        sa.select(User).where(
+            User.username == username
+        )
     )
+
     form = EmptyForm()
 
     return render_template(
@@ -344,3 +357,121 @@ def user_popup(username):
         user=user,
         form=form
     )
+
+
+# Надсилання особистого повідомлення
+@bp.route('/send_message/<recipient>', methods=['GET', 'POST'])
+@login_required
+def send_message(recipient):
+    user = db.first_or_404(
+        sa.select(User).where(
+            User.username == recipient
+        )
+    )
+
+    form = MessageForm()
+
+    if form.validate_on_submit():
+        msg = Message(
+            author=current_user,
+            recipient=user,
+            body=form.message.data
+        )
+
+        db.session.add(msg)
+        db.session.flush()
+
+        user.add_notification(
+            'unread_message_count',
+            user.unread_message_count()
+        )
+
+        db.session.commit()
+
+        flash(_('Your message has been sent.'))
+
+        return redirect(
+            url_for(
+                'main.user',
+                username=recipient
+            )
+        )
+
+    return render_template(
+        'send_message.html',
+        title=_('Send Message'),
+        form=form,
+        recipient=recipient
+    )
+
+
+# Перегляд отриманих повідомлень
+@bp.route('/messages')
+@login_required
+def messages():
+    current_user.last_message_read_time = datetime.now(
+        timezone.utc
+    )
+
+    current_user.add_notification(
+        'unread_message_count', 0
+    )
+
+    db.session.commit()
+
+    page = request.args.get('page', 1, type=int)
+
+    query = current_user.messages_received.select().order_by(
+        Message.timestamp.desc()
+    )
+
+    messages = db.paginate(
+        query,
+        page=page,
+        per_page=current_app.config['POSTS_PER_PAGE'],
+        error_out=False
+    )
+
+    next_url = url_for(
+        'main.messages',
+        page=messages.next_num
+    ) if messages.has_next else None
+
+    prev_url = url_for(
+        'main.messages',
+        page=messages.prev_num
+    ) if messages.has_prev else None
+
+    return render_template(
+        'messages.html',
+        title=_('Messages'),
+        messages=messages.items,
+        next_url=next_url,
+        prev_url=prev_url
+    )
+
+
+# Отримання нових сповіщень
+@bp.route('/notifications')
+@login_required
+def notifications():
+    since = request.args.get(
+        'since', 0.0, type=float
+    )
+
+    query = current_user.notifications.select().where(
+        Notification.timestamp > since
+    ).order_by(
+        Notification.timestamp.asc()
+    )
+
+    notifications = db.session.scalars(query)
+
+    return jsonify([
+        {
+            'name': notification.name,
+            'data': notification.get_data(),
+            'timestamp': notification.timestamp
+        }
+        for notification in notifications
+    ])
