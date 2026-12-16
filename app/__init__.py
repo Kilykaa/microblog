@@ -10,6 +10,8 @@ from flask_mail import Mail
 from flask_moment import Moment
 from flask_babel import Babel, lazy_gettext as _l
 from flask_sqlalchemy import SQLAlchemy
+from redis import Redis
+import rq
 
 from config import Config
 
@@ -34,6 +36,13 @@ def get_locale():
 def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
+
+    app.redis = Redis.from_url(app.config['REDIS_URL'])
+
+    app.task_queue = rq.Queue(
+        'microblog-tasks',
+        connection=app.redis
+    )
 
     app.elasticsearch = Elasticsearch(
     [app.config['ELASTICSEARCH_URL']]

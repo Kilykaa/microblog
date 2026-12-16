@@ -13,6 +13,7 @@ cffi==2.1.1
 charset-normalizer==3.5.3
 click==8.5.1
 colorama==0.4.6
+croniter==8.0.0
 cryptography==51.0.1
 dnspython==2.9.2
 elastic-transport==8.19.1
@@ -54,7 +55,9 @@ python-dateutil==4.0.0
 python-dotenv==1.2.4
 python-json-logger==4.2.0
 pytz==2026.6
+redis==8.2.1
 requests==2.34.2
+rq==3.1.0
 six==1.17.0
 smmap==5.0.3
 SQLAlchemy==2.1.10

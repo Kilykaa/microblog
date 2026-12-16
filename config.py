@@ -17,6 +17,7 @@ class Config:
     MAIL_USE_TLS = os.environ.get('MAIL_USE_TLS') == '1'
     MAIL_USERNAME = os.environ.get('MAIL_USERNAME')
     MAIL_PASSWORD = os.environ.get('MAIL_PASSWORD')
+    REDIS_URL = os.environ.get('REDIS_URL') or 'redis://localhost:6379/0'
     ELASTICSEARCH_URL = os.environ.get('ELASTICSEARCH_URL')
     ELASTICSEARCH_INDEX_PREFIX = os.environ.get(
     'ELASTICSEARCH_INDEX_PREFIX', ''

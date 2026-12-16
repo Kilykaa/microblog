@@ -1,6 +1,8 @@
 
 from datetime import datetime, timezone
 
+from redis.exceptions import RedisError
+
 import sqlalchemy as sa
 
 from flask import (
@@ -475,3 +477,32 @@ def notifications():
         }
         for notification in notifications
     ])
+@bp.route('/export_posts', methods=['POST'])
+@login_required
+def export_posts():
+    form = EmptyForm()
+
+    if not form.validate_on_submit():
+        return redirect(url_for('main.index'))
+
+    if current_user.get_task_in_progress('export_posts'):
+        flash(_('An export task is currently in progress'))
+
+    else:
+        try:
+            current_user.launch_task(
+                'export_posts',
+                _('Exporting posts...')
+            )
+
+            flash(_('Your export has been started.'))
+
+        except RedisError:
+            flash(_('Task service is currently unavailable.'))
+
+    return redirect(
+        url_for(
+            'main.user',
+            username=current_user.username
+        )
+    )

@@ -1,0 +1,6 @@
+Dear {{ user.username }},
+
+Your requested blog posts are attached to this email.
+
+Best regards,
+The Microblog Team

@@ -142,6 +142,28 @@
 
         {% endwith %}
 
+{% if current_user.is_authenticated %}
+    {% for task in current_user.get_tasks_in_progress() %}
+        {% set progress = task.get_progress() %}
+
+        <div class="alert alert-success">
+            {{ task.description }}
+
+            <span id="{{ task.id }}-progress">
+                {{ progress }}
+            </span>%
+
+            <div class="progress mt-2">
+                <div id="{{ task.id }}-bar"
+                     class="progress-bar progress-bar-striped progress-bar-animated"
+                     role="progressbar"
+                     style="width: {{ progress }}%">
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+{% endif %}
+
         {% block content %}{% endblock %}
 
     </main>
@@ -299,6 +321,34 @@
 </script>
 
 {% if current_user.is_authenticated %}
+
+<script>
+    function setTaskProgress(taskId, progress) {
+        const label = document.getElementById(
+            taskId + '-progress'
+        );
+
+        const bar = document.getElementById(
+            taskId + '-bar'
+        );
+
+        if (label) {
+            label.textContent = progress;
+        }
+
+        if (bar) {
+            bar.style.width = progress + '%';
+
+            if (progress >= 100) {
+                bar.classList.remove(
+                    'progress-bar-animated',
+                    'progress-bar-striped'
+                );
+            }
+        }
+    }
+</script>
+
 <script>
     let notificationSince = 0;
 
@@ -323,6 +373,13 @@
             for (const notification of notifications) {
                 if (notification.name === 'unread_message_count') {
                     setMessageCount(notification.data);
+                }
+
+                else if (notification.name === 'task_progress') {
+                    setTaskProgress(
+                        notification.data.task_id,
+                        notification.data.progress
+                    );
                 }
 
                 notificationSince = Math.max(

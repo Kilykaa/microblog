@@ -1,6 +1,11 @@
+import redis
+import rq
+
+from flask import current_app
 from app.search import add_to_index, remove_from_index, query_index
 from datetime import datetime, timezone
 from typing import Optional
+from uuid import uuid4
 
 import sqlalchemy as sa
 import sqlalchemy.orm as so
@@ -95,6 +100,10 @@ class User(UserMixin, db.Model):
         sa.String(64), index=True, unique=True
     )
 
+    tasks: so.WriteOnlyMapped['Task'] = so.relationship(
+        back_populates='user'
+    )
+
     email: so.Mapped[str] = so.mapped_column(
         sa.String(120), index=True, unique=True
     )
@@ -126,6 +135,48 @@ class User(UserMixin, db.Model):
     last_seen: so.Mapped[Optional[datetime]] = so.mapped_column(
         default=lambda: datetime.now(timezone.utc)
     )
+
+    def launch_task(self, name, description, *args, **kwargs):
+        task_id = str(uuid4())
+
+        task = Task(
+            id=task_id,
+            name=name,
+            description=description,
+            user=self
+        )
+
+        db.session.add(task)
+        db.session.commit()
+
+        try:
+            current_app.task_queue.enqueue(
+                'app.tasks.' + name,
+                args=(self.id, *args),
+                kwargs=kwargs,
+                job_id=task_id
+            )
+        except redis.exceptions.RedisError:
+            db.session.delete(task)
+            db.session.commit()
+            raise
+
+        return task
+
+    def get_tasks_in_progress(self):
+        query = self.tasks.select().where(
+            Task.complete == False
+        )
+
+        return db.session.scalars(query).all()
+
+    def get_task_in_progress(self, name):
+        query = self.tasks.select().where(
+            Task.name == name,
+            Task.complete == False
+        )
+
+        return db.session.scalar(query)
 
     def add_notification(self, name, data):
         db.session.execute(
@@ -370,3 +421,50 @@ class Notification(db.Model):
 
     def get_data(self):
         return json.loads(self.payload_json)
+class Task(db.Model):
+    id: so.Mapped[str] = so.mapped_column(
+        sa.String(36),
+        primary_key=True
+    )
+
+    name: so.Mapped[str] = so.mapped_column(
+        sa.String(128),
+        index=True
+    )
+
+    description: so.Mapped[str] = so.mapped_column(
+        sa.String(128)
+    )
+
+    user_id: so.Mapped[int] = so.mapped_column(
+        sa.ForeignKey(User.id),
+        index=True
+    )
+
+    complete: so.Mapped[bool] = so.mapped_column(
+        default=False
+    )
+
+    user: so.Mapped[User] = so.relationship(
+        back_populates='tasks'
+    )
+
+    def get_rq_job(self):
+        try:
+            return rq.job.Job.fetch(
+                self.id,
+                connection=current_app.redis
+            )
+        except (
+            redis.exceptions.RedisError,
+            rq.exceptions.NoSuchJobError
+        ):
+            return None
+
+    def get_progress(self):
+        job = self.get_rq_job()
+
+        if job is not None:
+            return job.meta.get('progress', 0)
+
+        return 100 if self.complete else 0
