@@ -1,5 +1,7 @@
+
 import os
 import logging
+
 from logging.handlers import RotatingFileHandler
 from elasticsearch import Elasticsearch
 
@@ -10,6 +12,7 @@ from flask_mail import Mail
 from flask_moment import Moment
 from flask_babel import Babel, lazy_gettext as _l
 from flask_sqlalchemy import SQLAlchemy
+
 from redis import Redis
 import rq
 
@@ -23,7 +26,9 @@ mail = Mail()
 moment = Moment()
 babel = Babel()
 
+
 login.login_view = 'auth.login'
+
 login.login_message = _l(
     'Please log in to access this page.'
 )
@@ -37,16 +42,23 @@ def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
 
-    app.redis = Redis.from_url(app.config['REDIS_URL'])
+    # Redis
+    app.redis = Redis.from_url(
+        app.config['REDIS_URL']
+    )
 
+    # Черга фонових завдань
     app.task_queue = rq.Queue(
         'microblog-tasks',
         connection=app.redis
     )
 
-    app.elasticsearch = Elasticsearch(
-    [app.config['ELASTICSEARCH_URL']]
-) if app.config['ELASTICSEARCH_URL'] else None
+    # Elasticsearch
+    app.elasticsearch = (
+        Elasticsearch([app.config['ELASTICSEARCH_URL']])
+        if app.config['ELASTICSEARCH_URL']
+        else None
+    )
 
     # Ініціалізація розширень
     db.init_app(app)
@@ -59,22 +71,36 @@ def create_app(config_class=Config):
         app,
         locale_selector=get_locale,
         default_translation_directories=os.path.join(
-            app.root_path, 'translations'
+            app.root_path,
+            'translations'
         )
     )
 
-    # Реєстрація Blueprint
+    # Blueprint обробки помилок
     from app.errors import bp as errors_bp
+
     app.register_blueprint(errors_bp)
 
+    # Blueprint авторизації
     from app.auth import bp as auth_bp
+
     app.register_blueprint(
         auth_bp,
         url_prefix='/auth'
     )
 
+    # Основний Blueprint
     from app.main import bp as main_bp
+
     app.register_blueprint(main_bp)
+
+    # API Blueprint — Chapter 23
+    from app.api import bp as api_bp
+
+    app.register_blueprint(
+        api_bp,
+        url_prefix='/api'
+    )
 
     # Локалізація
     @app.before_request
@@ -93,16 +119,17 @@ def create_app(config_class=Config):
             backupCount=10
         )
 
-        file_handler.setFormatter(logging.Formatter(
-            '%(asctime)s %(levelname)s: %(message)s '
-            '[in %(pathname)s:%(lineno)d]'
-        ))
+        file_handler.setFormatter(
+            logging.Formatter(
+                '%(asctime)s %(levelname)s: %(message)s '
+                '[in %(pathname)s:%(lineno)d]'
+            )
+        )
 
         file_handler.setLevel(logging.INFO)
 
         app.logger.addHandler(file_handler)
         app.logger.setLevel(logging.INFO)
-
         app.logger.info('Microblog startup')
 
     return app
